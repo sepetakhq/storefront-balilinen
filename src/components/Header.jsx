@@ -4,6 +4,7 @@ import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { useCart } from '@sepetakhq/storefront-kit/cart/CartProvider';
 import { Logo } from './Logo.jsx';
 import { BagIcon } from './icons.jsx';
+import { useRentalsLink } from './Rentals.jsx';
 
 /**
  * Sticky, translucent, one row. The nav wraps rather than collapsing into a
@@ -13,6 +14,7 @@ import { BagIcon } from './icons.jsx';
 export default function Header() {
   const { brand } = useConfig();
   const { count } = useCart();
+  const rentals = useRentalsLink();
 
   return (
     <header
@@ -35,6 +37,11 @@ export default function Header() {
               {n.label}
             </NavLink>
           ))}
+          {rentals ? (
+            <Link to={rentals.to} title={rentals.label} className="bl-nav-cap">
+              {rentals.label}
+            </Link>
+          ) : null}
         </nav>
         <Link
           to="/keranjang"

@@ -182,6 +182,9 @@ input, select, textarea { font-family: inherit; color: var(--bl-ink); }
 .bl-header-row { gap: 28px; }
 .bl-nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .bl-nav a { font-weight: 600; font-size: 14px; color: var(--bl-ink); padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+/* The rentals link reads the merchant's heading, up to 80 characters: cut
+   short on one line so it can't wrap the bar or fill the phone's row. */
+.bl-nav a.bl-nav-cap { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 /* Phones: the nav drops to its own scrollable row instead of stacking four
    links beside the logo and turning the sticky header into a third of the
    screen. */

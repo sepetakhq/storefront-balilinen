@@ -423,6 +423,8 @@ export const DEFAULT_LABELS = {
   footer_shipping_heading: 'Shipping',
   origin_prefix: 'ships from',
   countdown_label: 'Ends in',
+  rentals_title: 'For rent',
+  rental_button: 'Choose rental dates',
 };
 
 /** One label: the merchant's section_copy text, trimmed, else the template's. */
