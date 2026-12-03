@@ -25,7 +25,7 @@ export default function CatalogRoute() {
 
   const categories = useCategories();
   const products = useProducts({ cat, sort });
-  // A rent-only shop has no products: point at what it does have.
+  // A rent-only shop has no products: its rentals are what the bare catalogue offers.
   const rentals = useRentalsLink();
 
   const hrefFor = (nextCat, nextSort = sort) => {
@@ -94,19 +94,16 @@ export default function CatalogRoute() {
           title="No products here yet"
           body={cat === ALL ? 'The collection is being set up. Check back soon.' : 'This room is empty for now.'}
           action={
-            cat === ALL && !rentals ? null : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-                {cat === ALL ? null : (
-                  <Link to="/katalog" className="bl-btn ghost sm">
-                    All products
-                  </Link>
-                )}
-                {rentals && (
-                  <Link to={rentals.to} className="bl-btn ghost sm">
-                    {rentals.label}
-                  </Link>
-                )}
-              </div>
+            cat === ALL ? (
+              rentals && (
+                <Link to={rentals.to} className="bl-btn primary sm">
+                  {rentals.label}
+                </Link>
+              )
+            ) : (
+              <Link to="/katalog" className="bl-btn ghost sm">
+                All products
+              </Link>
             )
           }
         />

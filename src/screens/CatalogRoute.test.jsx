@@ -33,11 +33,13 @@ const CAMERA = { name: 'Kamera', book_url: 'https://pesan.test/toko/sewa?p=kamer
 const rentalLink = (c) => c.querySelector('a[href="/#disewakan"]');
 
 describe('CatalogRoute, a shop with things to rent', () => {
-  it("points an empty catalogue at the rentals, in the shop's words", () => {
+  it("points the bare empty catalogue at the rentals, in the shop's words", () => {
     rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
     config.brand.sections = { rentals_title: 'Sewa kamera' };
     open('/katalog');
     expect(screen.getByRole('link', { name: 'Sewa kamera' }).getAttribute('href')).toBe('/#disewakan');
+    // The only action: "see all" would point back at this same empty page.
+    expect(screen.getByRole('link', { name: 'Sewa kamera' }).parentElement.children).toHaveLength(1);
   });
 
   it('adds nothing when there is nothing to rent', () => {
@@ -46,11 +48,17 @@ describe('CatalogRoute, a shop with things to rent', () => {
     expect(rentalLink(container)).toBeNull();
   });
 
-  it('keeps the way back to all products in an empty category', () => {
+  it('leaves an empty category as it was', () => {
     rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
     const { container } = open('/katalog?cat=bed');
     // The chip, and the empty state's own button.
     expect(screen.getAllByRole('link', { name: 'All products' })).toHaveLength(2);
+    expect(rentalLink(container)).toBeNull();
+  });
+
+  it("labels the link with the template's default when the shop has not renamed it", () => {
+    rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
+    const { container } = open('/katalog');
     expect(rentalLink(container).textContent).toBe('For rent');
   });
 });
