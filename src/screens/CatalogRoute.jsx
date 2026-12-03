@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 
 import ProductCard from '../components/ProductCard.jsx';
+import { useRentalsLink } from '../components/Rentals.jsx';
 import { EmptyState, ErrorState, InlineError, ProductGridSkeleton } from '../ui/states.jsx';
 import { useCategories, useProducts } from '@sepetakhq/storefront-kit/hooks/queries';
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
@@ -24,6 +25,8 @@ export default function CatalogRoute() {
 
   const categories = useCategories();
   const products = useProducts({ cat, sort });
+  // A rent-only shop has no products: point at what it does have.
+  const rentals = useRentalsLink();
 
   const hrefFor = (nextCat, nextSort = sort) => {
     const q = new URLSearchParams();
@@ -91,10 +94,19 @@ export default function CatalogRoute() {
           title="No products here yet"
           body={cat === ALL ? 'The collection is being set up. Check back soon.' : 'This room is empty for now.'}
           action={
-            cat === ALL ? null : (
-              <Link to="/katalog" className="bl-btn ghost sm">
-                All products
-              </Link>
+            cat === ALL && !rentals ? null : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                {cat === ALL ? null : (
+                  <Link to="/katalog" className="bl-btn ghost sm">
+                    All products
+                  </Link>
+                )}
+                {rentals && (
+                  <Link to={rentals.to} className="bl-btn ghost sm">
+                    {rentals.label}
+                  </Link>
+                )}
+              </div>
             )
           }
         />
