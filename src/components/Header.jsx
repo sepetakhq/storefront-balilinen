@@ -38,9 +38,9 @@ export default function Header() {
             </NavLink>
           ))}
           {rentals ? (
-            <Link to={rentals.to} title={rentals.label} className="bl-nav-cap">
+            <NavLink to={rentals.to} title={rentals.label} className="bl-nav-cap">
               {rentals.label}
-            </Link>
+            </NavLink>
           ) : null}
         </nav>
         <Link

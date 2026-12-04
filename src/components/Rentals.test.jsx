@@ -32,11 +32,11 @@ const KAMERA = {
   book_url: '/sewa?p=kamera',
 };
 
-function setup(ui, { items = [], sections = {}, homeSections = [] } = {}) {
+function setup(ui, { items = [], sections = {}, homeSections = [], at = '/' } = {}) {
   config.brand = { sections, nav: [{ path: '/', label: 'Home' }, { path: '/katalog', label: 'Shop' }], heroImages: [], heroStats: [] };
   home.data = { sections: homeSections };
   rentals.data = { book_url: '/sewa', items };
-  return render(<MemoryRouter>{ui}</MemoryRouter>);
+  return render(<MemoryRouter initialEntries={[at]}>{ui}</MemoryRouter>);
 }
 
 describe('For rent section', () => {
@@ -100,6 +100,13 @@ describe('For rent section', () => {
     expect(container.querySelector('#disewakan h2').textContent).toBe('Sewa Alat');
     expect(screen.getByRole('link', { name: 'Cek tanggal' }).getAttribute('href')).toBe(KAMERA.book_url);
     expect(screen.getByRole('link', { name: 'Sewa Alat' }).getAttribute('href')).toBe('/sewa');
+  });
+
+  it('marks itself as the current page on /sewa', () => {
+    setup(<Header />, { items: [KAMERA], at: '/sewa' });
+    const here = screen.getByRole('link', { name: 'For rent' });
+    expect(here.getAttribute('aria-current')).toBe('page');
+    expect(here.classList.contains('active')).toBe(true);
   });
 
   it('links the nav to the booking page', () => {
