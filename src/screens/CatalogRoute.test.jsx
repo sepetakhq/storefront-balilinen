@@ -40,12 +40,15 @@ describe('CatalogRoute, a shop with things to rent', () => {
     expect(screen.getByRole('link', { name: 'Sewa kamera' }).getAttribute('href')).toBe('/#disewakan');
     // The only action: "see all" would point back at this same empty page.
     expect(screen.getByRole('link', { name: 'Sewa kamera' }).parentElement.children).toHaveLength(1);
+    // No empty-catalogue sentence: for a rent-only shop the button says it all.
+    expect(screen.queryByText('The collection is being set up. Check back soon.')).toBeNull();
   });
 
   it('adds nothing when there is nothing to rent', () => {
     rentals.data = { book_url: '', items: [] };
     const { container } = open('/katalog');
     expect(rentalLink(container)).toBeNull();
+    expect(screen.getByText('The collection is being set up. Check back soon.')).toBeTruthy();
   });
 
   it('leaves an empty category as it was', () => {

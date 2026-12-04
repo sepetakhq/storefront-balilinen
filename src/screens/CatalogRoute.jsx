@@ -92,7 +92,7 @@ export default function CatalogRoute() {
       ) : items.length === 0 ? (
         <EmptyState
           title="No products here yet"
-          body={cat === ALL ? 'The collection is being set up. Check back soon.' : 'This room is empty for now.'}
+          body={cat === ALL ? (rentals ? null : 'The collection is being set up. Check back soon.') : 'This room is empty for now.'}
           action={
             cat === ALL ? (
               rentals && (
