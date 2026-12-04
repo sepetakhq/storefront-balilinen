@@ -187,6 +187,8 @@ describe('page names', () => {
   it('titles every route in English and leaves an unloaded product blank', () => {
     expect(pageName('/', { taglineShort: 'Bali · Hotel-grade linen' })).toBe('Bali · Hotel-grade linen');
     expect(pageName('/katalog?cat=Bedroom')).toBe('Shop');
+    expect(pageName('/sewa')).toBe('For rent');
+    expect(pageName('/sewa', { sections: { rentals_title: 'Rent a sarong' } })).toBe('Rent a sarong');
     expect(pageName('/produk/bath-towel')).toBe('');
     expect(pageName('/produk/bath-towel', { product: { name: 'Bath Towel' } })).toBe('Bath Towel');
     expect(pageName('/pesanan/ABC')).toBe('Order');

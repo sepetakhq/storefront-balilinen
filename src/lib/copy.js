@@ -387,13 +387,14 @@ export const WA_MESSAGE = {
 // --- document title ---------------------------------------------------------
 
 /** The page half of the tab title, '' while its data has not loaded. */
-export function pageName(pathname, { product, taglineShort, nav } = {}) {
+export function pageName(pathname, { product, taglineShort, nav, sections } = {}) {
   if (pathname === '/' || pathname === '') return String(taglineShort ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (pathname.startsWith('/katalog')) return navLabel(nav, '/katalog') || 'Shop';
   if (pathname.startsWith('/tentang')) return navLabel(nav, '/tentang') || DEFAULT_LABELS.hero_secondary_cta;
   if (pathname.startsWith('/keranjang')) return 'Cart';
   if (pathname.startsWith('/checkout')) return 'Checkout';
   if (pathname.startsWith('/lacak')) return 'Track order';
+  if (pathname.startsWith('/sewa')) return sectionText(sections, 'rentals_title');
   if (pathname.startsWith('/produk/')) return product?.name ?? '';
   if (pathname.startsWith('/pesanan/') || pathname.startsWith('/track/')) return 'Order';
   return '';

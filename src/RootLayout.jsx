@@ -40,32 +40,42 @@ function Shell() {
       <Outlet />
       <Footer />
       <Toast />
-      {brand.whatsapp_url ? (
-        <a
-          href={brand.whatsapp_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={brand.whatsapp_text || 'Chat on WhatsApp'}
-          aria-label={brand.whatsapp_text || 'Chat on WhatsApp'}
-          style={{
-            position: 'fixed',
-            right: 26,
-            bottom: 26,
-            zIndex: 60,
-            width: 56,
-            height: 56,
-            borderRadius: '50%',
-            background: 'var(--bl-wa)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 10px 26px rgba(37, 211, 102, 0.4)',
-          }}
-        >
-          <WhatsAppIcon size={28} detailed />
-        </a>
-      ) : null}
+      <WhatsAppFloat url={brand.whatsapp_url} text={brand.whatsapp_text} />
     </div>
+  );
+}
+
+/**
+ * The floating WhatsApp button. Not on /sewa, where the booking's own bar
+ * sits at the bottom of the screen.
+ */
+export function WhatsAppFloat({ url, text }) {
+  const { pathname } = useLocation();
+  if (!url || pathname === '/sewa') return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={text || 'Chat on WhatsApp'}
+      aria-label={text || 'Chat on WhatsApp'}
+      style={{
+        position: 'fixed',
+        right: 26,
+        bottom: 26,
+        zIndex: 60,
+        width: 56,
+        height: 56,
+        borderRadius: '50%',
+        background: 'var(--bl-wa)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: '0 10px 26px rgba(37, 211, 102, 0.4)',
+      }}
+    >
+      <WhatsAppIcon size={28} detailed />
+    </a>
   );
 }
 
@@ -106,7 +116,9 @@ function DocumentTitle() {
   const { data: product } = useProduct(slug);
   const brandName =
     [brand?.wordmark_primary, brand?.wordmark_accent].filter(Boolean).join(' ') || tenant?.name || '';
-  useDocumentTitle(pageTitle(pageName(pathname, { product, taglineShort: brand?.tagline_short, nav: brand?.nav }), brandName));
+  useDocumentTitle(
+    pageTitle(pageName(pathname, { product, taglineShort: brand?.tagline_short, nav: brand?.nav, sections: brand?.sections }), brandName),
+  );
   return null;
 }
 

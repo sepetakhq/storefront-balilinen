@@ -41,6 +41,21 @@
   --bl-body: 'Karla', system-ui, sans-serif;
 }
 
+/* The kit's booking screen on /sewa paints with these. The button is the
+   hover green: the lighter one under white text is 3.6:1. */
+:root {
+  --sp-accent: var(--bl-green);
+  --sp-on-accent: var(--bl-white);
+  --sp-ink: var(--bl-ink);
+  --sp-muted: var(--bl-muted);
+  --sp-line: var(--bl-line-2);
+  --sp-paper: var(--bl-white);
+  --sp-soft: var(--bl-cream-2);
+  --sp-danger: var(--bl-terra-dark);
+  --sp-radius: 10px;
+  --sp-z: 20;
+}
+
 html, body {
   margin: 0;
   padding: 0;

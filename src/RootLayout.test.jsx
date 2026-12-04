@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { StoreUnavailable, Splash } from './RootLayout.jsx';
+import { StoreUnavailable, Splash, WhatsAppFloat } from './RootLayout.jsx';
 
 afterEach(cleanup);
 
@@ -35,5 +36,28 @@ describe('the store gates', () => {
     expect(screen.getByText('Couldn’t reach the shop')).toBeTruthy();
     expect(screen.queryByText(/Ada gangguan/)).toBeNull();
     expect(screen.getByText('Please try again in a moment.')).toBeTruthy();
+  });
+});
+
+// On /sewa the booking's bar sits at the bottom, where this button floats.
+describe('the WhatsApp button', () => {
+  const at = (path, url = 'https://wa.me/1') =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <WhatsAppFloat url={url} text="Chat with us" />
+      </MemoryRouter>,
+    );
+
+  it('floats on every page but the booking', () => {
+    at('/katalog');
+    expect(screen.getByRole('link', { name: 'Chat with us' }).getAttribute('href')).toBe('https://wa.me/1');
+    cleanup();
+    at('/sewa');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('is not drawn without a WhatsApp link', () => {
+    at('/', '');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
