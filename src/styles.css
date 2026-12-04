@@ -50,6 +50,7 @@
   --sp-muted: var(--bl-muted);
   --sp-line: var(--bl-line-2);
   --sp-paper: var(--bl-white);
+  --sp-page: var(--bl-cream);
   --sp-soft: var(--bl-cream-2);
   --sp-danger: var(--bl-terra-dark);
   --sp-radius: 10px;

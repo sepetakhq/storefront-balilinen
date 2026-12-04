@@ -21,10 +21,10 @@ export default function SewaRoute() {
 
   return (
     <main aria-label={title} className="bl-wrap" style={{ flex: 1, maxWidth: 760, padding: '44px 32px 20px' }}>
-      <h1 className="bl-display" style={{ fontSize: 38, margin: '0 0 24px', overflowWrap: 'anywhere' }}>
+      <h1 className="bl-display" style={{ fontSize: 38, maxWidth: 560, margin: '0 auto 24px', overflowWrap: 'anywhere' }}>
         {title}
       </h1>
-      <Suspense fallback={<Skeleton height={360} radius={10} />}>
+      <Suspense fallback={<Skeleton height={360} radius={10} style={{ maxWidth: 560, margin: '0 auto' }} />}>
         <RentalBooking key={search} shop={tenant.slug} product={sp.get('p')} outlet={sp.get('o')} />
       </Suspense>
     </main>
