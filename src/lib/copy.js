@@ -426,6 +426,7 @@ export const DEFAULT_LABELS = {
   countdown_label: 'Ends in',
   rentals_title: 'For rent',
   rental_button: 'Choose rental dates',
+  rentals_see_all: 'Browse all',
 };
 
 /** One label: the merchant's section_copy text, trimmed, else the template's. */

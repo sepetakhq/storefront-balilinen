@@ -5,7 +5,7 @@ import { Img, SIZES } from '../ui/Img.jsx';
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
 import { fmt } from '@sepetakhq/storefront-kit/shared/format';
-import { FROM, sectionText } from '../lib/copy.js';
+import { FROM, sectionText, withArrow } from '../lib/copy.js';
 
 /** The home anchor the nav link jumps to. */
 export const RENTALS_ID = 'disewakan';
@@ -22,6 +22,8 @@ export function RentalsSection() {
   const ref = useRef(null);
   const items = data?.items ?? [];
   const hasItems = items.length > 0;
+  // The cards are a few of them; the booking page lists the rest.
+  const more = typeof data?.total === 'number' && data.total > items.length;
 
   // A cold load of /#disewakan arrives before this section exists, so the
   // browser's own jump finds nothing. Router navigations are ScrollRestoration's.
@@ -35,9 +37,17 @@ export function RentalsSection() {
 
   return (
     <section id={RENTALS_ID} ref={ref} className="bl-wrap" style={{ padding: '60px 32px 8px', scrollMarginTop: 90 }}>
-      <h2 className="bl-display" style={{ fontSize: 32, marginBottom: 22 }}>
-        {sectionText(brand.sections, 'rentals_title')}
-      </h2>
+      {/* The home's section head: the title left, "see all" right. */}
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 22, gap: 12, flexWrap: 'wrap' }}>
+        <h2 className="bl-display" style={{ fontSize: 32 }}>
+          {sectionText(brand.sections, 'rentals_title')}
+        </h2>
+        {more && (
+          <BookLink href={data.book_url} className="bl-link">
+            {withArrow(sectionText(brand.sections, 'rentals_see_all'))}
+          </BookLink>
+        )}
+      </div>
       <div className="bl-grid">
         {items.map((item) => (
           <article key={item.book_url} className="bl-product-card">

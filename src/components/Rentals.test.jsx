@@ -32,10 +32,10 @@ const KAMERA = {
   book_url: '/sewa?p=kamera',
 };
 
-function setup(ui, { items = [], sections = {}, homeSections = [], at = '/' } = {}) {
+function setup(ui, { items = [], sections = {}, homeSections = [], at = '/', data = {} } = {}) {
   config.brand = { sections, nav: [{ path: '/', label: 'Home' }, { path: '/katalog', label: 'Shop' }], heroImages: [], heroStats: [] };
   home.data = { sections: homeSections };
-  rentals.data = { book_url: '/sewa', items };
+  rentals.data = { book_url: '/sewa', items, ...data };
   return render(<MemoryRouter initialEntries={[at]}>{ui}</MemoryRouter>);
 }
 
@@ -76,6 +76,23 @@ describe('For rent section', () => {
   it('opens an absolute booking address as a plain link', () => {
     setup(<RentalsSection />, { items: [{ ...KAMERA, book_url: 'https://order.test/toko/sewa?p=kamera' }] });
     expect(screen.getByRole('link', { name: 'Choose rental dates' }).getAttribute('href')).toBe('https://order.test/toko/sewa?p=kamera');
+  });
+
+  // The API sends a few cards and how many there are in all; the booking
+  // page lists the rest.
+  it('links the booking page in the head when the shop rents more than the cards', () => {
+    const { container } = setup(<RentalsSection />, { items: [KAMERA, { ...KAMERA, name: 'PS5', book_url: '/sewa?p=ps5' }], sections: { rentals_see_all: 'Semua sewaan' }, data: { total: 111 } });
+    const link = [...container.querySelectorAll('#disewakan a')].find((a) => a.textContent.includes('Semua sewaan'));
+    expect(link?.getAttribute('href')).toBe('/sewa');
+  });
+
+  it('has no see-all without a total (an older API) or when every item has a card', () => {
+    for (const data of [{ book_url: '/sewa' }, { book_url: '/sewa', total: 2 }]) {
+      const { container } = setup(<RentalsSection />, { items: [KAMERA, { ...KAMERA, name: 'PS5', book_url: '/sewa?p=ps5' }], sections: { rentals_see_all: 'Semua sewaan' }, data });
+      expect(container.querySelector('#disewakan').textContent).not.toContain('Semua sewaan');
+      expect(container.querySelector('#disewakan a[href="/sewa"]')).toBeNull();
+      cleanup();
+    }
   });
 
   // The English shop never shows the kit's Indonesian "Sewa mulai".
