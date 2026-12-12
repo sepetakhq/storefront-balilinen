@@ -20,7 +20,7 @@ describe('the store gates', () => {
     expect(screen.queryByRole('button')).toBeNull();
     cleanup();
 
-    render(<StoreUnavailable error={{ status: 503 }} onRetry={() => {}} />);
+    render(<StoreUnavailable error={{ status: 503, code: 'unavailable' }} onRetry={() => {}} />);
     expect(screen.getByText('Store temporarily closed')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
     cleanup();
@@ -32,8 +32,17 @@ describe('the store gates', () => {
     // A 5xx carries the client's Indonesian fallback; the English shop never
     // shows it.
     render(<StoreUnavailable error={{ status: 500, message: 'Ada gangguan di sisi kami.' }} onRetry={() => {}} />);
-    expect(screen.getByText('Couldn’t reach the shop')).toBeTruthy();
+    expect(screen.getByText('Reconnecting…')).toBeTruthy();
     expect(screen.queryByText(/Ada gangguan/)).toBeNull();
-    expect(screen.getByText('Please try again in a moment.')).toBeTruthy();
+    expect(screen.getByText('The shop will open as soon as it answers.')).toBeTruthy();
+  });
+
+  it('never calls a release or a dropped connection a missing or closed shop', () => {
+    for (const error of [{ status: 503, code: 'internal' }, { status: 502, code: 'internal' }, { status: 0, code: 'network' }]) {
+      render(<StoreUnavailable error={error} onRetry={() => {}} />);
+      expect(screen.getByText('Reconnecting…')).toBeTruthy();
+      expect(screen.getByRole('button')).toBeTruthy();
+      cleanup();
+    }
   });
 });

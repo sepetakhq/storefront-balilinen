@@ -5,7 +5,7 @@ import Footer from './components/Footer.jsx';
 import Toast from './components/Toast.jsx';
 import UpdateBanner from './components/UpdateBanner.jsx';
 import { WhatsAppIcon } from './components/icons.jsx';
-import { ConfigProvider, useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
+import { ConfigProvider, storeProblem, useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { CartProvider } from '@sepetakhq/storefront-kit/cart/CartProvider';
 import { ToastProvider } from '@sepetakhq/storefront-kit/ui/ToastProvider';
 import { useHome, useProduct } from '@sepetakhq/storefront-kit/hooks/queries';
@@ -136,14 +136,18 @@ export function Splash() {
 
 /** Unknown host (404), suspended store (503), or a bundle the API no longer speaks. */
 export function StoreUnavailable({ error, onRetry }) {
-  const stale = error?.code === 'unsupported_api_version';
-  const suspended = error?.status === 503;
-  const notFound = error?.status === 404;
+  // Only what the answer proves (kit storeProblem). Anything else -- a
+  // release, a restart, no connection -- is "reconnecting", and
+  // ConfigProvider keeps asking every few seconds.
+  const problem = storeProblem(error);
+  const stale = problem === 'stale';
+  const suspended = problem === 'suspended';
+  const notFound = problem === 'missing';
 
   // Not error.message: a 5xx or a proxy error carries the client's Indonesian
   // fallback, and nothing in it would help the buyer here anyway.
-  let title = 'Couldn’t reach the shop';
-  let body = 'Please try again in a moment.';
+  let title = 'Reconnecting…';
+  let body = 'The shop will open as soon as it answers.';
   if (notFound) {
     title = 'Store not found';
     body = 'There is no storefront at this address.';
