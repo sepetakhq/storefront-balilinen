@@ -37,6 +37,12 @@ describe('the store gates', () => {
     expect(screen.getByText('The shop will open as soon as it answers.')).toBeTruthy();
   });
 
+  it('tells a shop that sells at its cashier only apart from a missing one', () => {
+    render(<StoreUnavailable error={{ status: 404, code: 'storefront_off' }} onRetry={() => {}} />);
+    expect(screen.getByText('No online shop here')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('never calls a release or a dropped connection a missing or closed shop', () => {
     for (const error of [{ status: 503, code: 'internal' }, { status: 502, code: 'internal' }, { status: 0, code: 'network' }]) {
       render(<StoreUnavailable error={error} onRetry={() => {}} />);

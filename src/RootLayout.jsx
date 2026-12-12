@@ -143,12 +143,16 @@ export function StoreUnavailable({ error, onRetry }) {
   const stale = problem === 'stale';
   const suspended = problem === 'suspended';
   const notFound = problem === 'missing';
+  const offline = problem === 'offline';
 
   // Not error.message: a 5xx or a proxy error carries the client's Indonesian
   // fallback, and nothing in it would help the buyer here anyway.
   let title = 'Reconnecting…';
   let body = 'The shop will open as soon as it answers.';
-  if (notFound) {
+  if (offline) {
+    title = 'No online shop here';
+    body = 'This shop doesn’t take online orders.';
+  } else if (notFound) {
     title = 'Store not found';
     body = 'There is no storefront at this address.';
   } else if (suspended) {
@@ -158,7 +162,7 @@ export function StoreUnavailable({ error, onRetry }) {
     title = 'Please reload';
     body = 'This version of the shop is out of date. Reload to get the latest.';
   }
-  const retry = stale ? () => window.location.reload() : notFound ? null : onRetry;
+  const retry = stale ? () => window.location.reload() : notFound || offline ? null : onRetry;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
