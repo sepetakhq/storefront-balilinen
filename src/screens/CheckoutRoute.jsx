@@ -172,6 +172,13 @@ function Checkout({ onPlaced }) {
     setFormErr(err?.message || 'Checkout failed. Please try again.');
   }
 
+  // In the code window while it is open (the page is behind it), else on the
+  // page: a buyer this shop knows orders without a code.
+  function sayFailed(message) {
+    if (otp && otpOpen) setOtp((o) => o && { ...o, error: message });
+    else setFormErr(message);
+  }
+
   function handleSendError(err) {
     if (err?.code === 'draft_expired') return resetDraft('This checkout expired. Please start again.');
     if (err?.code === 'draft_consumed' || err?.code === 'order_exists') return setFormErr(ALREADY_PLACED);
@@ -181,7 +188,7 @@ function Checkout({ onPlaced }) {
       setFormErr(err.message);
       return;
     }
-    setFormErr(err?.message || 'The code couldn’t be sent.');
+    sayFailed(err?.message || 'The code couldn’t be sent.');
   }
 
   function handleVerifyError(err) {
@@ -211,7 +218,7 @@ function Checkout({ onPlaced }) {
       setFormErr(ALREADY_PLACED);
       return;
     }
-    setOtp((o) => o && { ...o, error: err?.message || 'Verification failed. Please try again.' });
+    sayFailed(err?.message || 'Verification failed. Please try again.');
   }
 
   function resetDraft(message) {
