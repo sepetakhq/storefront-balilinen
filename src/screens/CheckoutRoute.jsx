@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -64,6 +64,9 @@ function Checkout({ onPlaced }) {
   const [destination, setDestination] = useState(null);
   const [quote, setQuote] = useState(null);
   const [draft, setDraft] = useState(null);
+  // The draft a running request was sent for: its answer still needs it when
+  // the one on screen expired meanwhile.
+  const sentFor = useRef('');
   const [voucherCode, setVoucherCode] = useState('');
   const [otp, setOtp] = useState(null);
   const [otpOpen, setOtpOpen] = useState(false);
@@ -106,6 +109,7 @@ function Checkout({ onPlaced }) {
     onSuccess: (d) => {
       setFormErr('');
       setDraft(d);
+      sentFor.current = d.draft_id;
       saveCheckout({ draftId: d.draft_id, expiresAt: d.expires_at });
       clearCooldown(d.draft_id);
     },
@@ -113,9 +117,9 @@ function Checkout({ onPlaced }) {
   });
 
   const sendMutation = useMutation({
-    mutationFn: () => sendCheckoutCode(draft.draft_id),
+    mutationFn: () => sendCheckoutCode(sentFor.current),
     onSuccess: (res) => {
-      const state = recordSend(draft.draft_id);
+      const state = recordSend(sentFor.current);
       setOtpOpen(true);
       setOtp({
         channel: res.channel,
@@ -131,13 +135,14 @@ function Checkout({ onPlaced }) {
 
   const verifyMutation = useMutation({
     mutationFn: async (code) => {
-      const key = keyForAttempt(draft.draft_id, code);
+      const id = sentFor.current;
+      const key = keyForAttempt(id, code);
       try {
-        return await verifyCheckoutCode(draft.draft_id, code, key);
+        return await verifyCheckoutCode(id, code, key);
       } catch (err) {
         // A reused key with a different body is our bug, not the buyer's.
         if (err?.status === 422) {
-          return verifyCheckoutCode(draft.draft_id, code, resetKeyForAttempt(draft.draft_id, code));
+          return verifyCheckoutCode(id, code, resetKeyForAttempt(id, code));
         }
         throw err;
       }
@@ -154,7 +159,7 @@ function Checkout({ onPlaced }) {
       queryClient.setQueryData(qk.track(data.track_token), { order: data.order, payment: data.payment ?? null });
       onPlaced();
       clearCheckout();
-      clearCooldown(draft.draft_id);
+      clearCooldown(sentFor.current);
       cart.clear();
       setOtp(null);
       setOtpOpen(false);
@@ -181,11 +186,18 @@ function Checkout({ onPlaced }) {
 
   function handleSendError(err) {
     if (err?.code === 'draft_expired') return resetDraft('This checkout expired. Please start again.');
-    if (err?.code === 'draft_consumed' || err?.code === 'order_exists') return setFormErr(ALREADY_PLACED);
+    if (err?.code === 'draft_consumed' || err?.code === 'order_exists') {
+      setOtp(null);
+      setOtpOpen(false);
+      return setFormErr(ALREADY_PLACED);
+    }
     if (err?.status === 409 && err.code === 'unavailable') return handleDraftError(err);
     if (err?.status === 429) {
-      if (err.retryAfter) recordRetryAfter(draft.draft_id, err.retryAfter);
-      setFormErr(err.message);
+      if (err.retryAfter) {
+        const { nextAllowedAt } = recordRetryAfter(sentFor.current, err.retryAfter);
+        setOtp((o) => o && { ...o, nextAllowedAt });
+      }
+      sayFailed(err.message);
       return;
     }
     sayFailed(err?.message || 'The code couldn’t be sent.');
@@ -199,7 +211,7 @@ function Checkout({ onPlaced }) {
       sendMutation.mutate();
       return;
     }
-    if (err?.status === 429) return setFormErr(err.message);
+    if (err?.status === 429) return sayFailed(err.message);
     // Wrong, expired, too many, bound elsewhere: one 400 by design.
     if (err?.status === 400) {
       setOtp((o) => o && { ...o, error: OTP_INVALID, attempts: o.attempts + 1 });
@@ -650,7 +662,7 @@ function Review({ draft, cartPrices, courier, method, contactNoun, error, otp, o
           >
             {skipsCode ? (verifying ? 'Placing order…' : 'Place order') : sending ? 'Sending…' : liveCode ? 'Enter code' : 'Send verification code'}
           </button>
-          <button type="button" onClick={onEdit} className="bl-link block" style={{ width: '100%', marginTop: 10, padding: 10 }}>
+          <button type="button" onClick={onEdit} disabled={sending || verifying} className="bl-link block" style={{ opacity: sending || verifying ? 0.6 : 1, width: '100%', marginTop: 10, padding: 10 }}>
             Edit order
           </button>
           {error ? (
